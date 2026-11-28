@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Moon, Sparkles, Trash2 } from "lucide-react";
 import PhoneFrame from "@/components/PhoneFrame";
 import ControlPanel from "@/components/ControlPanel";
 import { computeDegradation } from "@/lib/fadeEngine";
@@ -115,43 +114,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden px-3 py-4 sm:px-5 lg:px-8">
-      {/* Top Header */}
-      <header className="mx-auto mb-5 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 shadow-lg shadow-indigo-500/25">
-            <Moon className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-black tracking-tight text-white">
-                FadeOut
-              </h1>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300">
-                <Sparkles className="h-3 w-3" />
-                Hackathon Demo
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              朝1回のGemini APIバッチ処理 × SNS使用時間に応じた「気づかれない白黒化」デモ
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleResetDemo}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer"
-        >
-          <Trash2 className="h-3.5 w-3.5 text-slate-400" />
-          デモをリセット
-        </button>
-      </header>
-
-      {/* Main 2-Pane Layout: Left = Smartphone, Right = Demo Parameter Panel */}
-      <main className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-6 md:grid-cols-[minmax(300px,355px)_minmax(0,1fr)]">
+    <div className="min-h-screen w-full overflow-x-hidden p-3 sm:p-4 md:flex md:h-screen md:items-center md:justify-center md:overflow-hidden">
+      {/* 16:9 Single-Viewport 2-Pane Container */}
+      <main className="mx-auto grid w-full max-w-[1260px] grid-cols-1 gap-4 md:h-full md:max-h-[760px] md:grid-cols-[minmax(280px,330px)_minmax(0,1fr)] md:items-stretch">
         {/* Left Pane: Smartphone Mockup */}
-        <div className="min-w-0 md:sticky md:top-5">
+        <div className="min-w-0 min-h-0 flex items-center justify-center">
           <PhoneFrame
             elapsedMinutes={elapsedMinutes}
             degradation={degradation}
@@ -159,7 +126,7 @@ export default function HomePage() {
         </div>
 
         {/* Right Pane: Demo Parameter Control Panel */}
-        <div className="min-w-0">
+        <div className="min-w-0 min-h-0 flex flex-col">
           <ControlPanel
             apiKey={apiKey}
             onApiKeyChange={setApiKey}
@@ -186,6 +153,7 @@ export default function HomePage() {
               setElapsedMinutes(0);
             }}
             onGeneratePlan={handleGeneratePlan}
+            onResetDemo={handleResetDemo}
             isGenerating={isGenerating}
             apiCallCount={apiCallCount}
             planModel={planModel}
