@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b1020;
+  --foreground: #f1f5f9;
+}
+
+body {
+  background: radial-gradient(circle at top left, #17203a 0%, #0b1020 55%, #070a14 100%);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  min-height: 100vh;
+}
+
+/* Custom slim scrollbar for phone feed */
+.phone-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.phone-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
