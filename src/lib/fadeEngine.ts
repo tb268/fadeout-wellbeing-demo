@@ -55,7 +55,6 @@ export function computeDegradation(
   if (currentMinutes <= triggerMinutes) {
     return {
       grayscale: 0,
-      delayMs: 0,
       progress: 0,
       status: "normal",
       triggerMinutes,
@@ -66,7 +65,6 @@ export function computeDegradation(
   if (currentMinutes >= endMinutes) {
     return {
       grayscale: Math.max(0, Math.min(100, Math.round(plan.max_grayscale))),
-      delayMs: Math.max(0, Math.min(3000, Math.round(plan.max_delay_ms))),
       progress: 1,
       status: "max",
       triggerMinutes,
@@ -79,10 +77,6 @@ export function computeDegradation(
     grayscale: Math.max(
       0,
       Math.min(100, Math.round(plan.max_grayscale * progress))
-    ),
-    delayMs: Math.max(
-      0,
-      Math.min(3000, Math.round(plan.max_delay_ms * progress))
     ),
     progress,
     status: "fading",

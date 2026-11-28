@@ -57,10 +57,7 @@ export default function PhoneFrame({
 
           {/* App Content */}
           <div className="flex-1 overflow-hidden">
-            <MockSnsApp
-              delayMs={degradation.delayMs}
-              grayscale={degradation.grayscale}
-            />
+            <MockSnsApp grayscale={degradation.grayscale} />
           </div>
 
           {/* Home Indicator */}
@@ -81,7 +78,6 @@ export default function PhoneFrame({
 
         <div className="flex items-center gap-3 font-mono text-slate-300">
           <span>白黒 {degradation.grayscale}%</span>
-          <span>遅延 {degradation.delayMs}ms</span>
         </div>
       </div>
     </div>

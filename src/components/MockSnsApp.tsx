@@ -7,7 +7,6 @@ import {
   Compass,
   Heart,
   Home,
-  Loader2,
   MessageCircle,
   PlaySquare,
   RefreshCw,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 
 interface MockSnsAppProps {
-  delayMs: number;
   grayscale: number;
 }
 
@@ -112,59 +110,12 @@ const INITIAL_POSTS: Post[] = [
   },
 ];
 
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
+export default function MockSnsApp({ grayscale }: MockSnsAppProps) {
   const [activeTab, setActiveTab] = useState<"forYou" | "following" | "trend">("forYou");
   const [activeNav, setActiveNav] = useState<string>("home");
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
-  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
-  const [lastInteractionNote, setLastInteractionNote] = useState<string | null>(null);
-
-  const runWithDelay = async (actionKey: string, label: string, fn: () => void) => {
-    if (pendingAction) return;
-    if (delayMs > 0) {
-      setPendingAction(actionKey);
-      setLastInteractionNote(`${label} (${delayMs}ms 遅延中...)`);
-      await wait(delayMs);
-    }
-    fn();
-    setPendingAction(null);
-    if (delayMs > 0) {
-      setLastInteractionNote(`${label} 完了（${delayMs}ms 遅延）`);
-    } else {
-      setLastInteractionNote(null);
-    }
-  };
-
-  const toggleLike = (postId: string) =>
-    runWithDelay(`like-${postId}`, "いいね", () => {
-      setLikedIds((prev) => ({ ...prev, [postId]: !prev[postId] }));
-    });
-
-  const toggleSave = (postId: string) =>
-    runWithDelay(`save-${postId}`, "保存", () => {
-      setSavedIds((prev) => ({ ...prev, [postId]: !prev[postId] }));
-    });
-
-  const handleTabChange = (tab: "forYou" | "following" | "trend") =>
-    runWithDelay(`tab-${tab}`, "タブ切替", () => {
-      setActiveTab(tab);
-    });
-
-  const handleRefresh = () =>
-    runWithDelay("refresh", "タイムライン更新", () => {
-      setRefreshCount((c) => c + 1);
-    });
-
-  const handleNavChange = (nav: string) =>
-    runWithDelay(`nav-${nav}`, "画面切替", () => {
-      setActiveNav(nav);
-    });
 
   const visiblePosts =
     activeTab === "forYou"
@@ -181,18 +132,15 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={handleRefresh}
-            disabled={Boolean(pendingAction)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 active:scale-95 transition"
+            onClick={() => setRefreshCount((c) => c + 1)}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 active:scale-95 transition cursor-pointer"
             title="タイムラインを更新"
           >
-            <RefreshCw
-              className={`h-4 w-4 ${pendingAction === "refresh" ? "animate-spin text-pink-500" : ""}`}
-            />
+            <RefreshCw className="h-4 w-4" />
           </button>
           <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700">
             <Bell className="h-4 w-4" />
-            <span className="absolute right-1 top-1 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white" />
+            <span className="absolute right-1 top-1 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-rose-500" />
           </div>
         </div>
       </div>
@@ -205,17 +153,15 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
           { key: "trend", label: "トレンド 🔥" },
         ].map((t) => {
           const isActive = activeTab === t.key;
-          const isLoading = pendingAction === `tab-${t.key}`;
           return (
             <button
               key={t.key}
               type="button"
-              onClick={() => handleTabChange(t.key as "forYou" | "following" | "trend")}
-              className={`relative flex items-center justify-center gap-1 py-2.5 transition ${
+              onClick={() => setActiveTab(t.key as "forYou" | "following" | "trend")}
+              className={`relative flex items-center justify-center py-2.5 transition cursor-pointer ${
                 isActive ? "text-pink-600" : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              {isLoading && <Loader2 className="h-3 w-3 animate-spin" />}
               {t.label}
               {isActive && (
                 <span className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-gradient-to-r from-pink-500 to-indigo-500" />
@@ -224,14 +170,6 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
           );
         })}
       </div>
-
-      {/* Subtle delay indicator bar when sluggish */}
-      {pendingAction && delayMs >= 300 && (
-        <div className="flex items-center justify-center gap-1.5 bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
-          <Loader2 className="h-3 w-3 animate-spin" />
-          <span>読み込み中...</span>
-        </div>
-      )}
 
       {/* Scrollable Feed */}
       <div className="phone-scroll flex-1 overflow-y-auto px-3 py-3 space-y-3 bg-slate-50/80">
@@ -249,7 +187,6 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
           ))}
         </div>
 
-        {/* Refresh indicator */}
         {refreshCount > 0 && (
           <div className="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-center text-[11px] font-medium text-indigo-600">
             最新フィードを更新しました（{refreshCount}回目）
@@ -260,8 +197,6 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
         {visiblePosts.map((post) => {
           const isLiked = Boolean(likedIds[post.id]);
           const isSaved = Boolean(savedIds[post.id]);
-          const liking = pendingAction === `like-${post.id}`;
-          const saving = pendingAction === `save-${post.id}`;
 
           return (
             <article
@@ -316,17 +251,14 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
                   <div className="flex items-center gap-4">
                     <button
                       type="button"
-                      onClick={() => toggleLike(post.id)}
-                      disabled={Boolean(pendingAction)}
-                      className={`flex items-center gap-1 text-xs font-bold transition active:scale-90 ${
+                      onClick={() =>
+                        setLikedIds((prev) => ({ ...prev, [post.id]: !prev[post.id] }))
+                      }
+                      className={`flex items-center gap-1 text-xs font-bold transition active:scale-90 cursor-pointer ${
                         isLiked ? "text-rose-500" : "hover:text-rose-500"
                       }`}
                     >
-                      {liking ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-rose-400" />
-                      ) : (
-                        <Heart className={`h-4 w-4 ${isLiked ? "fill-rose-500" : ""}`} />
-                      )}
+                      <Heart className={`h-4 w-4 ${isLiked ? "fill-rose-500" : ""}`} />
                       <span>{post.likes + (isLiked ? 1 : 0)}</span>
                     </button>
 
@@ -340,18 +272,15 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
 
                   <button
                     type="button"
-                    onClick={() => toggleSave(post.id)}
-                    disabled={Boolean(pendingAction)}
-                    className={`transition active:scale-90 ${
+                    onClick={() =>
+                      setSavedIds((prev) => ({ ...prev, [post.id]: !prev[post.id] }))
+                    }
+                    className={`transition active:scale-90 cursor-pointer ${
                       isSaved ? "text-amber-500" : "hover:text-amber-500"
                     }`}
                     title="保存"
                   >
-                    {saving ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
-                    ) : (
-                      <Bookmark className={`h-4 w-4 ${isSaved ? "fill-amber-500" : ""}`} />
-                    )}
+                    <Bookmark className={`h-4 w-4 ${isSaved ? "fill-amber-500" : ""}`} />
                   </button>
                 </div>
               </div>
@@ -359,13 +288,10 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
           );
         })}
 
-        {/* Bottom hint for demo feel */}
         <div className="pb-2 text-center text-[10px] text-slate-400">
-          {lastInteractionNote
-            ? lastInteractionNote
-            : grayscale > 0
-            ? "いいねやタブを押してUIの遅延を体感できます"
-            : "通常モード：SNSが鮮やかでサクサク動作します"}
+          {grayscale > 0
+            ? `彩度低下中（白黒 ${grayscale}%）`
+            : "通常モード：鮮やかなSNS表示"}
         </div>
       </div>
 
@@ -380,21 +306,16 @@ export default function MockSnsApp({ delayMs, grayscale }: MockSnsAppProps) {
         ].map((item) => {
           const Icon = item.icon;
           const active = activeNav === item.id;
-          const loading = pendingAction === `nav-${item.id}`;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => handleNavChange(item.id)}
-              className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold transition ${
+              onClick={() => setActiveNav(item.id)}
+              className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold transition cursor-pointer ${
                 active ? "text-pink-600" : "text-slate-400"
               }`}
             >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Icon className="h-4 w-4" />
-              )}
+              <Icon className="h-4 w-4" />
               <span>{item.label}</span>
             </button>
           );

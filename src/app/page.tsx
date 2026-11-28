@@ -18,11 +18,10 @@ const OLD_API_KEY_STORAGE = "fadeout_gemini_api_key_v1";
 
 const NORMAL_DEGRADATION: DegradationState = {
   grayscale: 0,
-  delayMs: 0,
   progress: 0,
   status: "normal",
-  triggerMinutes: 22 * 60,
-  endMinutes: 23 * 60,
+  triggerMinutes: 20 * 60 + 30,
+  endMinutes: 21 * 60 + 30,
 };
 
 export default function HomePage() {

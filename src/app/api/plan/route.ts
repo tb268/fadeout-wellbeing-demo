@@ -19,8 +19,7 @@ const SYSTEM_INSTRUCTION = `あなたはユーザーのスマホ依存を防ぎ�
   "reasoning": "なぜこの計画にしたのかの理由（1〜2文）",
   "trigger_time": "20:30",
   "fade_duration_minutes": 60,
-  "max_grayscale": 100,
-  "max_delay_ms": 2000
+  "max_grayscale": 100
 }`;
 
 const FAST_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
@@ -34,8 +33,8 @@ function sanitizePlan(raw: Partial<DailyPlan>): DailyPlan {
     reasoning:
       typeof raw.reasoning === "string" && raw.reasoning.trim().length > 0
         ? raw.reasoning.trim()
-        : "生活リズムを整えるため、段階的に画面の色味と反応速度を落とす計画を作成しました。",
-    trigger_time: triggerValid ? raw.trigger_time!.trim() : "22:00",
+        : "生活リズムを整えるため、段階的に画面の色味を落とす計画を作成しました。",
+    trigger_time: triggerValid ? raw.trigger_time!.trim() : "20:30",
     fade_duration_minutes: Math.max(
       15,
       Math.min(180, Math.round(Number(raw.fade_duration_minutes) || 60))
@@ -43,10 +42,6 @@ function sanitizePlan(raw: Partial<DailyPlan>): DailyPlan {
     max_grayscale: Math.max(
       0,
       Math.min(100, Math.round(Number(raw.max_grayscale) || 100))
-    ),
-    max_delay_ms: Math.max(
-      0,
-      Math.min(3000, Math.round(Number(raw.max_delay_ms) || 1800))
     ),
   };
 }

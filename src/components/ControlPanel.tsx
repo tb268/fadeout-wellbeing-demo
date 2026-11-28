@@ -316,7 +316,7 @@ export default function ControlPanel({
             <p className="mt-1 text-xs leading-relaxed text-slate-200">
               {plan.reasoning}
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-3 gap-2">
               <div className="rounded-lg bg-slate-950/70 px-2.5 py-1.5">
                 <div className="text-[10px] text-slate-400">開始時刻</div>
                 <div className="font-mono text-sm font-bold text-white">
@@ -333,12 +333,6 @@ export default function ControlPanel({
                 <div className="text-[10px] text-slate-400">最大白黒</div>
                 <div className="font-mono text-sm font-bold text-amber-300">
                   {plan.max_grayscale}%
-                </div>
-              </div>
-              <div className="rounded-lg bg-slate-950/70 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-400">最大遅延</div>
-                <div className="font-mono text-sm font-bold text-rose-300">
-                  {plan.max_delay_ms}ms
                 </div>
               </div>
             </div>
@@ -396,7 +390,7 @@ export default function ControlPanel({
         </div>
 
         {/* Big Live Readout */}
-        <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/70 p-3.5">
+        <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/70 p-3.5">
           <div>
             <div className="text-[11px] text-slate-400">現在時刻</div>
             <div className="mt-0.5 text-2xl font-black tabular-nums text-white">
@@ -408,13 +402,6 @@ export default function ControlPanel({
             <div className="mt-0.5 text-2xl font-black tabular-nums text-amber-300">
               {degradation.grayscale}
               <span className="text-sm font-semibold text-slate-400">%</span>
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">タップ遅延</div>
-            <div className="mt-0.5 text-2xl font-black tabular-nums text-rose-300">
-              {degradation.delayMs}
-              <span className="text-sm font-semibold text-slate-400">ms</span>
             </div>
           </div>
         </div>
@@ -485,7 +472,7 @@ export default function ControlPanel({
 
           {showAdvanced && (
             <div className="space-y-4 border-t border-slate-800 p-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-300">開始時刻</span>
@@ -552,29 +539,6 @@ export default function ControlPanel({
                       onPlanChange({
                         ...plan,
                         max_grayscale: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full accent-emerald-400 cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-300">最大UI遅延</span>
-                    <span className="font-mono font-bold text-white">
-                      {plan.max_delay_ms}ms
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={3000}
-                    step={100}
-                    value={plan.max_delay_ms}
-                    onChange={(e) =>
-                      onPlanChange({
-                        ...plan,
-                        max_delay_ms: Number(e.target.value),
                       })
                     }
                     className="mt-1 w-full accent-emerald-400 cursor-pointer"
