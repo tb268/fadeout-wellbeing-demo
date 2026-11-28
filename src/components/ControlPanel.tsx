@@ -8,6 +8,8 @@ import {
   Clock,
   Code2,
   Cpu,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   Pause,
@@ -70,6 +72,7 @@ export default function ControlPanel({
   planModel,
   errorMessage,
 }: ControlPanelProps) {
+  const [showKey, setShowKey] = useState(false);
   const [showCustomInputs, setShowCustomInputs] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -129,8 +132,22 @@ export default function ControlPanel({
             spellCheck={false}
             data-lpignore="true"
             data-1p-ignore="true"
-            className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+            className={`min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none ${
+              showKey ? "" : "masked-input"
+            }`}
           />
+          <button
+            type="button"
+            onClick={() => setShowKey((s) => !s)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer"
+            title={showKey ? "伏せ字にする" : "表示する"}
+          >
+            {showKey ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
+          </button>
           {apiKey && (
             <button
               type="button"

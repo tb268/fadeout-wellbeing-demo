@@ -23,3 +23,8 @@ body {
   background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
 }
+
+/* Mask API key visually without triggering browser password manager */
+.masked-input {
+  -webkit-text-security: disc;
+}
