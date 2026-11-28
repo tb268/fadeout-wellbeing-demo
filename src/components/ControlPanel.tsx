@@ -50,7 +50,7 @@ interface ControlPanelProps {
 }
 
 const SLIDER_MIN = 19 * 60; // 19:00
-const SLIDER_MAX = 25 * 60 + 30; // 翌 01:30
+const SLIDER_MAX = 24 * 60 + 30; // 翌 00:30
 
 export default function ControlPanel({
   apiKey,
@@ -390,7 +390,7 @@ export default function ControlPanel({
               className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 transition cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              21:00へ
+              20:00へ
             </button>
           </div>
         </div>
@@ -459,7 +459,7 @@ export default function ControlPanel({
                 ? `退屈化 ${plan.trigger_time} → ${formatSimulatorTime(endMinutes)}`
                 : "計画未生成"}
             </span>
-            <span>翌 01:30</span>
+            <span>翌 00:30</span>
           </div>
         </div>
       </section>
@@ -495,12 +495,12 @@ export default function ControlPanel({
                   </div>
                   <input
                     type="range"
-                    min={19 * 60 + 30}
-                    max={24 * 60}
+                    min={19 * 60}
+                    max={23 * 60 + 30}
                     step={15}
                     value={Math.min(
-                      24 * 60,
-                      Math.max(19 * 60 + 30, triggerMinutes)
+                      23 * 60 + 30,
+                      Math.max(19 * 60, triggerMinutes)
                     )}
                     onChange={(e) =>
                       onPlanChange({

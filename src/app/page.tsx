@@ -32,7 +32,7 @@ export default function HomePage() {
   const [apiKey, setApiKey] = useState<string>("");
   const [context, setContext] = useState<UserContext>(defaultPreset.context);
   const [plan, setPlan] = useState<DailyPlan | null>(null);
-  const [currentMinutes, setCurrentMinutes] = useState<number>(21 * 60 + 30); // 21:30
+  const [currentMinutes, setCurrentMinutes] = useState<number>(20 * 60); // 20:00
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [apiCallCount, setApiCallCount] = useState<number>(0);
@@ -54,9 +54,9 @@ export default function HomePage() {
     if (!isPlaying) return;
     const timer = window.setInterval(() => {
       setCurrentMinutes((prev) => {
-        if (prev >= 25 * 60 + 30) {
+        if (prev >= 24 * 60 + 30) {
           setIsPlaying(false);
-          return 25 * 60 + 30;
+          return 24 * 60 + 30;
         }
         return prev + 2;
       });
@@ -106,7 +106,7 @@ export default function HomePage() {
   const handleResetDemo = () => {
     setContext(defaultPreset.context);
     setPlan(null);
-    setCurrentMinutes(21 * 60 + 30);
+    setCurrentMinutes(20 * 60);
     setApiCallCount(0);
     setPlanModel(undefined);
     setIsPlaying(false);
@@ -175,14 +175,14 @@ export default function HomePage() {
             }}
             isPlaying={isPlaying}
             onTogglePlay={() => {
-              if (!isPlaying && currentMinutes >= 25 * 60 + 30) {
-                setCurrentMinutes(21 * 60);
+              if (!isPlaying && currentMinutes >= 24 * 60 + 30) {
+                setCurrentMinutes(20 * 60);
               }
               setIsPlaying((p) => !p);
             }}
             onResetTime={() => {
               setIsPlaying(false);
-              setCurrentMinutes(21 * 60);
+              setCurrentMinutes(20 * 60);
             }}
             onGeneratePlan={handleGeneratePlan}
             isGenerating={isGenerating}
