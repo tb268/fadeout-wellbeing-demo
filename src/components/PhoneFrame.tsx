@@ -3,19 +3,19 @@
 import React from "react";
 import { BatteryFull, Signal, Wifi } from "lucide-react";
 import { DegradationState } from "@/lib/types";
-import { formatClockTime } from "@/lib/fadeEngine";
+import { formatPhoneClock } from "@/lib/fadeEngine";
 import MockSnsApp from "./MockSnsApp";
 
 interface PhoneFrameProps {
-  currentMinutes: number;
+  elapsedMinutes: number;
   degradation: DegradationState;
 }
 
 export default function PhoneFrame({
-  currentMinutes,
+  elapsedMinutes,
   degradation,
 }: PhoneFrameProps) {
-  const clockText = formatClockTime(currentMinutes);
+  const clockText = formatPhoneClock(elapsedMinutes);
 
   const statusMeta =
     degradation.status === "normal"
@@ -77,6 +77,7 @@ export default function PhoneFrame({
         </span>
 
         <div className="flex items-center gap-3 font-mono text-slate-300">
+          <span>使用 {elapsedMinutes}分</span>
           <span>白黒 {degradation.grayscale}%</span>
         </div>
       </div>

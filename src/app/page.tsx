@@ -20,8 +20,8 @@ const NORMAL_DEGRADATION: DegradationState = {
   grayscale: 0,
   progress: 0,
   status: "normal",
-  triggerMinutes: 20 * 60 + 30,
-  endMinutes: 21 * 60 + 30,
+  triggerAfterMinutes: 10,
+  endAfterMinutes: 30,
 };
 
 export default function HomePage() {
@@ -31,7 +31,7 @@ export default function HomePage() {
   const [apiKey, setApiKey] = useState<string>("");
   const [context, setContext] = useState<UserContext>(defaultPreset.context);
   const [plan, setPlan] = useState<DailyPlan | null>(null);
-  const [currentMinutes, setCurrentMinutes] = useState<number>(20 * 60); // 20:00
+  const [elapsedMinutes, setElapsedMinutes] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [apiCallCount, setApiCallCount] = useState<number>(0);
@@ -48,24 +48,24 @@ export default function HomePage() {
     }
   }, []);
 
-  // Fast-forward time simulator playback
+  // Fast-forward usage duration simulator playback (0 -> 90 min)
   useEffect(() => {
     if (!isPlaying) return;
     const timer = window.setInterval(() => {
-      setCurrentMinutes((prev) => {
-        if (prev >= 24 * 60 + 30) {
+      setElapsedMinutes((prev) => {
+        if (prev >= 90) {
           setIsPlaying(false);
-          return 24 * 60 + 30;
+          return 90;
         }
-        return prev + 2;
+        return prev + 1;
       });
-    }, 120);
+    }, 150);
     return () => window.clearInterval(timer);
   }, [isPlaying]);
 
   const degradation = useMemo(
-    () => (plan ? computeDegradation(plan, currentMinutes) : NORMAL_DEGRADATION),
-    [plan, currentMinutes]
+    () => (plan ? computeDegradation(plan, elapsedMinutes) : NORMAL_DEGRADATION),
+    [plan, elapsedMinutes]
   );
 
   const handleSelectPreset = (presetId: string) => {
@@ -91,6 +91,8 @@ export default function HomePage() {
       setPlan(data.plan);
       setPlanModel(data.model);
       setApiCallCount((c) => c + 1);
+      setElapsedMinutes(0);
+      setIsPlaying(false);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -105,7 +107,7 @@ export default function HomePage() {
   const handleResetDemo = () => {
     setContext(defaultPreset.context);
     setPlan(null);
-    setCurrentMinutes(20 * 60);
+    setElapsedMinutes(0);
     setApiCallCount(0);
     setPlanModel(undefined);
     setIsPlaying(false);
@@ -131,7 +133,7 @@ export default function HomePage() {
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              朝1回のGemini APIバッチ処理による「気づかれないスマホ退屈化」デモ
+              朝1回のGemini APIバッチ処理 × SNS使用時間に応じた「気づかれない白黒化」デモ
             </p>
           </div>
         </div>
@@ -151,7 +153,7 @@ export default function HomePage() {
         {/* Left Pane: Smartphone Mockup */}
         <div className="min-w-0 md:sticky md:top-5">
           <PhoneFrame
-            currentMinutes={currentMinutes}
+            elapsedMinutes={elapsedMinutes}
             degradation={degradation}
           />
         </div>
@@ -167,21 +169,21 @@ export default function HomePage() {
             plan={plan}
             onPlanChange={setPlan}
             degradation={degradation}
-            currentMinutes={currentMinutes}
-            onCurrentMinutesChange={(m) => {
+            elapsedMinutes={elapsedMinutes}
+            onElapsedMinutesChange={(m) => {
               setIsPlaying(false);
-              setCurrentMinutes(m);
+              setElapsedMinutes(m);
             }}
             isPlaying={isPlaying}
             onTogglePlay={() => {
-              if (!isPlaying && currentMinutes >= 24 * 60 + 30) {
-                setCurrentMinutes(20 * 60);
+              if (!isPlaying && elapsedMinutes >= 90) {
+                setElapsedMinutes(0);
               }
               setIsPlaying((p) => !p);
             }}
             onResetTime={() => {
               setIsPlaying(false);
-              setCurrentMinutes(20 * 60);
+              setElapsedMinutes(0);
             }}
             onGeneratePlan={handleGeneratePlan}
             isGenerating={isGenerating}

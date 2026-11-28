@@ -1,7 +1,7 @@
 export interface DailyPlan {
   reasoning: string;
-  trigger_time: string; // "HH:MM" (例: "20:30")
-  fade_duration_minutes: number; // 例: 60
+  trigger_after_minutes: number; // SNSを使い始めて何分後に開始するか (例: 10)
+  fade_duration_minutes: number; // 何分かけて最大白黒にするか (例: 20)
   max_grayscale: number; // 0〜100
 }
 
@@ -23,6 +23,6 @@ export interface DegradationState {
   grayscale: number; // 0〜100
   progress: number; // 0〜1
   status: "normal" | "fading" | "max";
-  triggerMinutes: number;
-  endMinutes: number;
+  triggerAfterMinutes: number;
+  endAfterMinutes: number;
 }

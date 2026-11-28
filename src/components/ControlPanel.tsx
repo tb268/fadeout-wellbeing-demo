@@ -22,11 +22,6 @@ import {
 } from "lucide-react";
 import { DailyPlan, DegradationState, UserContext } from "@/lib/types";
 import { DEMO_PRESETS } from "@/lib/presets";
-import {
-  formatClockTime,
-  formatSimulatorTime,
-  parseTimeToMinutes,
-} from "@/lib/fadeEngine";
 
 interface ControlPanelProps {
   apiKey: string;
@@ -37,8 +32,8 @@ interface ControlPanelProps {
   plan: DailyPlan | null;
   onPlanChange: (next: DailyPlan) => void;
   degradation: DegradationState;
-  currentMinutes: number;
-  onCurrentMinutesChange: (mins: number) => void;
+  elapsedMinutes: number;
+  onElapsedMinutesChange: (mins: number) => void;
   isPlaying: boolean;
   onTogglePlay: () => void;
   onResetTime: () => void;
@@ -49,8 +44,8 @@ interface ControlPanelProps {
   errorMessage: string | null;
 }
 
-const SLIDER_MIN = 19 * 60; // 19:00
-const SLIDER_MAX = 24 * 60 + 30; // 翌 00:30
+const SLIDER_MIN = 0; // 0分
+const SLIDER_MAX = 90; // 90分
 
 export default function ControlPanel({
   apiKey,
@@ -61,8 +56,8 @@ export default function ControlPanel({
   plan,
   onPlanChange,
   degradation,
-  currentMinutes,
-  onCurrentMinutesChange,
+  elapsedMinutes,
+  onElapsedMinutesChange,
   isPlaying,
   onTogglePlay,
   onResetTime,
@@ -76,10 +71,8 @@ export default function ControlPanel({
   const [showCustomInputs, setShowCustomInputs] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const triggerMinutes = plan ? parseTimeToMinutes(plan.trigger_time) : 22 * 60;
-  const endMinutes = plan
-    ? triggerMinutes + plan.fade_duration_minutes
-    : 23 * 60;
+  const triggerAfter = plan ? plan.trigger_after_minutes : 10;
+  const endAfter = plan ? triggerAfter + plan.fade_duration_minutes : 30;
 
   const toPercent = (mins: number) =>
     Math.max(
@@ -87,8 +80,8 @@ export default function ControlPanel({
       Math.min(100, ((mins - SLIDER_MIN) / (SLIDER_MAX - SLIDER_MIN)) * 100)
     );
 
-  const fadeLeftPct = toPercent(triggerMinutes);
-  const fadeRightPct = toPercent(endMinutes);
+  const fadeLeftPct = toPercent(triggerAfter);
+  const fadeRightPct = toPercent(endAfter);
 
   const activePresetId = DEMO_PRESETS.find(
     (p) =>
@@ -99,7 +92,7 @@ export default function ControlPanel({
 
   return (
     <div className="space-y-4">
-      {/* Top Bar: Gemini API Key (Plain text, never cached) & Call Counter */}
+      {/* Top Bar: Gemini API Key (Masked with CSS, never cached) & Call Counter */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 font-bold text-slate-200">
@@ -318,9 +311,9 @@ export default function ControlPanel({
             </p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               <div className="rounded-lg bg-slate-950/70 px-2.5 py-1.5">
-                <div className="text-[10px] text-slate-400">開始時刻</div>
+                <div className="text-[10px] text-slate-400">開始タイミング</div>
                 <div className="font-mono text-sm font-bold text-white">
-                  {plan.trigger_time}
+                  使用 {plan.trigger_after_minutes}分後
                 </div>
               </div>
               <div className="rounded-lg bg-slate-950/70 px-2.5 py-1.5">
@@ -344,13 +337,13 @@ export default function ControlPanel({
         )}
       </section>
 
-      {/* STEP 2: Time Simulator */}
+      {/* STEP 2: SNS Usage Duration Simulator */}
       <section className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 shadow-lg backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-indigo-400" />
             <h2 className="text-sm font-bold text-white">
-              STEP 2. 夜の時間シミュレーター
+              STEP 2. SNS使用時間シミュレーター
             </h2>
           </div>
 
@@ -384,7 +377,7 @@ export default function ControlPanel({
               className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 transition cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              20:00へ
+              0分へ
             </button>
           </div>
         </div>
@@ -392,9 +385,12 @@ export default function ControlPanel({
         {/* Big Live Readout */}
         <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-800/80 bg-slate-950/70 p-3.5">
           <div>
-            <div className="text-[11px] text-slate-400">現在時刻</div>
+            <div className="text-[11px] text-slate-400">SNS使用経過時間</div>
             <div className="mt-0.5 text-2xl font-black tabular-nums text-white">
-              {formatSimulatorTime(currentMinutes)}
+              {elapsedMinutes}
+              <span className="ml-0.5 text-sm font-semibold text-slate-400">
+                分
+              </span>
             </div>
           </div>
           <div>
@@ -406,7 +402,7 @@ export default function ControlPanel({
           </div>
         </div>
 
-        {/* Timeline Slider */}
+        {/* Duration Slider */}
         <div className="mt-4">
           <div className="relative mb-2 h-3 w-full overflow-hidden rounded-full bg-slate-800">
             {plan && (
@@ -434,19 +430,19 @@ export default function ControlPanel({
             min={SLIDER_MIN}
             max={SLIDER_MAX}
             step={1}
-            value={currentMinutes}
-            onChange={(e) => onCurrentMinutesChange(Number(e.target.value))}
+            value={elapsedMinutes}
+            onChange={(e) => onElapsedMinutesChange(Number(e.target.value))}
             className="w-full accent-indigo-500 cursor-pointer"
           />
 
           <div className="mt-1 flex justify-between text-[11px] font-mono text-slate-400">
-            <span>19:00</span>
+            <span>0分（起動直後）</span>
             <span className="text-amber-300">
               {plan
-                ? `退屈化 ${plan.trigger_time} → ${formatSimulatorTime(endMinutes)}`
+                ? `白黒化 ${triggerAfter}分後 → ${endAfter}分後`
                 : "計画未生成"}
             </span>
-            <span>翌 00:30</span>
+            <span>90分</span>
           </div>
         </div>
       </section>
@@ -475,24 +471,21 @@ export default function ControlPanel({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <div className="flex justify-between text-xs">
-                    <span className="text-slate-300">開始時刻</span>
+                    <span className="text-slate-300">開始までの時間</span>
                     <span className="font-mono font-bold text-white">
-                      {plan.trigger_time}
+                      {plan.trigger_after_minutes}分後
                     </span>
                   </div>
                   <input
                     type="range"
-                    min={19 * 60}
-                    max={23 * 60 + 30}
-                    step={15}
-                    value={Math.min(
-                      23 * 60 + 30,
-                      Math.max(19 * 60, triggerMinutes)
-                    )}
+                    min={1}
+                    max={60}
+                    step={1}
+                    value={plan.trigger_after_minutes}
                     onChange={(e) =>
                       onPlanChange({
                         ...plan,
-                        trigger_time: formatClockTime(Number(e.target.value)),
+                        trigger_after_minutes: Number(e.target.value),
                       })
                     }
                     className="mt-1 w-full accent-emerald-400 cursor-pointer"
@@ -508,8 +501,8 @@ export default function ControlPanel({
                   </div>
                   <input
                     type="range"
-                    min={15}
-                    max={150}
+                    min={5}
+                    max={90}
                     step={5}
                     value={plan.fade_duration_minutes}
                     onChange={(e) =>

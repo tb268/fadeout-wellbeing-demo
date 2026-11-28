@@ -3,41 +3,39 @@ import { DailyPlan, PlanApiResponse, UserContext } from "@/lib/types";
 
 const SYSTEM_INSTRUCTION = `あなたはユーザーのスマホ依存を防ぎ、生活リズムを整える「ウェルビーイング・プランナーAI」です。
 1日1回、朝に実行されます。
-ユーザーの「本日の予定」「明日の予定」「昨晩の睡眠データ」「目標」を分析し、今夜スマホのUIをどのように退屈にさせるか（フェードアウト計画）を作成してください。
+ユーザーの「本日の予定」「明日の予定」「昨晩の睡眠データ」「目標」を分析し、今日SNSを使い始めてから何分後に・どれくらいの時間をかけてスマホの画面を白黒（退屈化）させるかの計画を作成してください。
 
 【ルール】
-1. 早めにリラックス状態へ移行させるため、制限開始時刻（trigger_time）は全体的に早めの時間帯（20:00〜22:00の間）で設定してください。
-   - 明日の予定が早い場合や昨晩の睡眠が不足している場合: 20:00〜20:45頃（強めの制限）
-   - 通常の日: 20:45〜21:15頃
-   - 休日の前夜など余裕がある日: 21:30〜22:00頃
-2. ユーザーに「制限されている」と気づかれないよう、フェードアウトにかける時間（fade_duration_minutes）を適切に設定してください（30〜90分が目安）。
+1. 明日の予定が早い場合や昨晩の睡眠が不足している場合は、SNS使用開始から早い段階（短時間）で強めに白黒化してください。
+   - 明日の予定が早い／睡眠不足の日: trigger_after_minutes は 5〜10分、fade_duration_minutes は 15〜25分、max_grayscale は 90〜100
+   - 通常の日: trigger_after_minutes は 12〜20分、fade_duration_minutes は 20〜35分、max_grayscale は 80〜95
+   - 休日の前夜など余裕がある日: trigger_after_minutes は 20〜35分、fade_duration_minutes は 30〜45分、max_grayscale は 60〜80
+2. ユーザーに「制限されている」と気づかれないよう、フェードアウトにかける時間（fade_duration_minutes）を適切に設定してください。
 3. reasoning は日本語で1〜2文、簡潔かつ納得感のある理由にしてください。
-4. trigger_time は "HH:MM" 形式（例: "20:30", "21:00", "21:30"）で指定してください。
-5. 出力は必ず以下のJSONフォーマットのみで行ってください（Markdownのコードブロックは不要です）。
+4. 出力は必ず以下のJSONフォーマットのみで行ってください（Markdownのコードブロックは不要です）。
 
 {
   "reasoning": "なぜこの計画にしたのかの理由（1〜2文）",
-  "trigger_time": "20:30",
-  "fade_duration_minutes": 60,
+  "trigger_after_minutes": 10,
+  "fade_duration_minutes": 20,
   "max_grayscale": 100
 }`;
 
 const FAST_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 
 function sanitizePlan(raw: Partial<DailyPlan>): DailyPlan {
-  const triggerValid =
-    typeof raw.trigger_time === "string" &&
-    /^\d{2}:\d{2}$/.test(raw.trigger_time.trim());
-
   return {
     reasoning:
       typeof raw.reasoning === "string" && raw.reasoning.trim().length > 0
         ? raw.reasoning.trim()
-        : "生活リズムを整えるため、段階的に画面の色味を落とす計画を作成しました。",
-    trigger_time: triggerValid ? raw.trigger_time!.trim() : "20:30",
+        : "生活リズムを整えるため、SNSの使用時間に応じて段階的に画面の色味を落とす計画を作成しました。",
+    trigger_after_minutes: Math.max(
+      1,
+      Math.min(60, Math.round(Number(raw.trigger_after_minutes) || 10))
+    ),
     fade_duration_minutes: Math.max(
-      15,
-      Math.min(180, Math.round(Number(raw.fade_duration_minutes) || 60))
+      5,
+      Math.min(90, Math.round(Number(raw.fade_duration_minutes) || 20))
     ),
     max_grayscale: Math.max(
       0,
