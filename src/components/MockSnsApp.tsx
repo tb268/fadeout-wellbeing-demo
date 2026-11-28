@@ -127,7 +127,7 @@ export default function MockSnsApp({ grayscale }: MockSnsAppProps) {
       {/* App Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
         <span className="bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-500 bg-clip-text text-lg font-black tracking-tight text-transparent">
-          VibeScroll
+          DemoSNS
         </span>
         <div className="flex items-center gap-2.5">
           <button

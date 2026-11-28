@@ -33,7 +33,7 @@
 │   │           └── route.ts        # 1日1回計画生成API (Gemini REST API)
 │   ├── components/
 │   │   ├── PhoneFrame.tsx          # スマホ筐体・ステータスバー・白黒フィルター適用
-│   │   ├── MockSnsApp.tsx          # 架空SNSフィード (VibeScroll)
+│   │   ├── MockSnsApp.tsx          # 架空SNSフィード (DemoSNS)
 │   │   └── ControlPanel.tsx        # APIキー入力・シナリオ選択・使用時間シミュレーター
 │   └── lib/
 │       ├── types.ts                # 型定義 (DailyPlan, UserContext, DegradationState)
@@ -126,7 +126,7 @@
 - **16:9 1画面完結型（下スクロール不要）**: PC幅（`md`以上）で `h-screen overflow-hidden` に収まる2ペインレイアウトを採用。
 - **左ペイン（スマホ画面）**:
   - iPhone風ベゼル・Dynamic Island・ステータスバー（22:00基準で経過分数に応じて時刻が進行）
-  - 架空SNS（VibeScroll）：ストーリー、おすすめ／フォロー中／トレンドタブ、カラフルな投稿カード、いいね・保存・更新操作
+  - 架空SNS（DemoSNS）：ストーリー、おすすめ／フォロー中／トレンドタブ、カラフルな投稿カード、いいね・保存・更新操作
   - 下部ステータスバー：状態バッジ・使用経過分数・現在の白黒%
 - **右ペイン（デモ用コントロールパネル）**:
   - **APIキーバー**: `type="text"`＋CSS `-webkit-text-security: disc` による伏せ字入力（ブラウザのパスワード保存ポップアップを抑止、表示切替・クリア対応）、API呼び出し回数表示、デモ全体リセット
